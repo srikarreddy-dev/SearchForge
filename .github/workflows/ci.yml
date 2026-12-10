@@ -23,3 +23,6 @@ jobs:
       - run: mkdir -p build/classes
       - run: javac -Xlint:all -Werror -d build/classes $(find src -name '*.java')
       - run: java -ea -cp build/classes io.searchforge.SearchIndexTest
+
+      - run: java -ea -cp build/classes io.searchforge.RelevanceTest
+      - run: java -ea -cp build/classes io.searchforge.SearchBenchmark
