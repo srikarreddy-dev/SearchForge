@@ -16,6 +16,12 @@ public final class RelevanceTest {
         if (worse.recall()!=.5||worse.ndcg()>=1) throw new AssertionError(worse);
         try { Relevance.evaluate(List.of("a","a"),Map.of("a",1),2);throw new AssertionError("duplicate accepted"); }
         catch (IllegalArgumentException expected) { /* expected */ }
+        var comparison=RunComparison.compare(Map.of("q",List.of("a")),Map.of("q",List.of("b")),
+                Map.of("q",Map.of("a",3,"b",1)),1,0);
+        if(comparison.get("q").passed()) throw new AssertionError("regression accepted");
+        try { RunComparison.compare(Map.of(),Map.of(),Map.of("q",Map.of("a",1)),1,0);
+            throw new AssertionError("missing query accepted"); }
+        catch(IllegalArgumentException expected) { /* expected */ }
         System.out.println("PASS: field weights, replacement, relevance metrics");
     }
 }
