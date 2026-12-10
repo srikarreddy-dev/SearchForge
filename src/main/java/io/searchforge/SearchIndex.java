@@ -95,10 +95,10 @@ public final class SearchIndex {
         Path parent = absolute.getParent();
         if (parent == null) throw new IOException("snapshot path has no parent");
         Files.createDirectories(parent);
-        Path temp = parent.resolve(absolute.getFileName() + ".tmp-" + Thread.currentThread().getId());
+        Path temp = Files.createTempFile(parent, absolute.getFileName().toString() + ".tmp-", ".part");
         try {
             try (DataOutputStream output = new DataOutputStream(Files.newOutputStream(temp,
-                    StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE))) {
+                    StandardOpenOption.WRITE))) {
                 output.write(MAGIC);
                 output.writeInt(documents.size());
                 for (Document document : documents.values().stream()
