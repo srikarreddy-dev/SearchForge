@@ -1,0 +1,21 @@
+package io.searchforge;
+import java.util.List;
+import java.util.Map;
+
+public final class RelevanceTest {
+    public static void main(String[] args) {
+        var index=new FieldIndex(Map.of("title",5.0,"body",1.0));
+        index.index("a",Map.of("title","java","body","other"));
+        index.index("b",Map.of("title","other","body","java"));
+        if (!index.search("java",2).get(0).documentId().equals("a")) throw new AssertionError("weight");
+        index.index("a",Map.of("body","changed"));
+        if (index.search("java",2).size()!=1) throw new AssertionError("stale field");
+        var m=Relevance.evaluate(List.of("a","b"),Map.of("a",3,"b",1),2);
+        if (m.recall()!=1||m.reciprocalRank()!=1||Math.abs(m.ndcg()-1)>1e-12) throw new AssertionError(m);
+        var worse=Relevance.evaluate(List.of("b","a"),Map.of("a",3,"b",1),1);
+        if (worse.recall()!=.5||worse.ndcg()>=1) throw new AssertionError(worse);
+        try { Relevance.evaluate(List.of("a","a"),Map.of("a",1),2);throw new AssertionError("duplicate accepted"); }
+        catch (IllegalArgumentException expected) { /* expected */ }
+        System.out.println("PASS: field weights, replacement, relevance metrics");
+    }
+}

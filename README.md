@@ -1,5 +1,9 @@
 # SearchForge
 
+## v0.9.0 development preview
+
+Weighted field search, relevance metrics (recall, MRR, nDCG), synthetic evaluation and snapshot validation improvements. See [milestones and limits](docs/v0.9.md). AI-assisted educational implementation.
+
 ## v0.4.0 milestone
 
 Search now scores the union of matching postings rather than all documents. Positional postings support phrase matching without scanning document token lists. Snapshot format remains compatible; positions are rebuilt on load.
