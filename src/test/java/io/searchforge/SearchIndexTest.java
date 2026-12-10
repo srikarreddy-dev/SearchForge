@@ -62,6 +62,14 @@ public final class SearchIndexTest {
         } finally {
             Files.deleteIfExists(snapshot);
         }
+        SearchIndex phrase = new SearchIndex();
+        phrase.index("a", "red blue green");
+        phrase.index("b", "blue red");
+        phrase.index("c", "red");
+        check(phrase.search("red blue", 10, SearchIndex.Mode.ANY).size() == 3, "ANY");
+        check(phrase.search("red blue", 10, SearchIndex.Mode.ALL).size() == 2, "ALL");
+        check(phrase.search("red blue", 10, SearchIndex.Mode.PHRASE).get(0).documentId().equals("a"), "PHRASE");
+        check(phrase.search("red blue", 10, SearchIndex.Mode.PHRASE).size() == 1, "phrase order");
         System.out.println("PASS: BM25 index, updates, deletion, Unicode, snapshot round-trip and corruption rejection");
     }
 }
