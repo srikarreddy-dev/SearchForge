@@ -28,6 +28,12 @@ public final class RelevanceTest {
                 Map.of("q1",Map.of("a",1),"q2",Map.of("a",1)),1,0,0);
         if(summary.queries()!=2||summary.baselineMean()!=summary.candidateMean()
                 ||summary.regressions()!=1||summary.passed()) throw new AssertionError(summary);
+        var profile = new RunComparison.Profile(1, "search", 2, 1, 0, 0);
+        var review = RunComparison.review(Map.of("q",List.of("a")),Map.of("q",List.of("b")),
+                Map.of("q",Map.of("a",3,"b",1)),profile);
+        if (review.summary().passed() || !review.profile().equals(profile)) throw new AssertionError(review);
+        try { new RunComparison.Profile(1,"search",0,1,0,0); throw new AssertionError("bad revision"); }
+        catch (IllegalArgumentException expected) { /* expected */ }
         System.out.println("PASS: field weights, replacement, relevance metrics");
     }
 }
