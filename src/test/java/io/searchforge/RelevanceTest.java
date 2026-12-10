@@ -22,6 +22,12 @@ public final class RelevanceTest {
         try { RunComparison.compare(Map.of(),Map.of(),Map.of("q",Map.of("a",1)),1,0);
             throw new AssertionError("missing query accepted"); }
         catch(IllegalArgumentException expected) { /* expected */ }
+        var summary=RunComparison.summarize(
+                Map.of("q1",List.of("a"),"q2",List.of("b")),
+                Map.of("q1",List.of("b"),"q2",List.of("a")),
+                Map.of("q1",Map.of("a",1),"q2",Map.of("a",1)),1,0,0);
+        if(summary.queries()!=2||summary.baselineMean()!=summary.candidateMean()
+                ||summary.regressions()!=1||summary.passed()) throw new AssertionError(summary);
         System.out.println("PASS: field weights, replacement, relevance metrics");
     }
 }

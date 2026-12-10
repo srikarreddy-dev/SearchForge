@@ -8,6 +8,21 @@ import java.util.TreeMap;
 public final class RunComparison {
     private RunComparison() {}
     public record Delta(double baselineNdcg, double candidateNdcg, boolean passed) {}
+    public record Summary(int queries, double baselineMean, double candidateMean,
+            long regressions, boolean passed, Map<String, Delta> perQuery) {}
+    public static Summary summarize(Map<String, List<String>> baseline,
+            Map<String, List<String>> candidate, Map<String, Map<String, Integer>> judgments,
+            int k, double maxQueryDrop, double maxMeanDrop) {
+        if (!Double.isFinite(maxMeanDrop) || maxMeanDrop < 0 || maxMeanDrop > 1) {
+            throw new IllegalArgumentException("invalid aggregate threshold");
+        }
+        var rows = compare(baseline, candidate, judgments, k, maxQueryDrop);
+        double before = rows.values().stream().mapToDouble(Delta::baselineNdcg).average().orElseThrow();
+        double after = rows.values().stream().mapToDouble(Delta::candidateNdcg).average().orElseThrow();
+        long regressions = rows.values().stream().filter(row -> !row.passed()).count();
+        return new Summary(rows.size(), before, after, regressions,
+                regressions == 0 && before - after <= maxMeanDrop + 1e-12, rows);
+    }
     public static Map<String, Delta> compare(Map<String, List<String>> baseline,
             Map<String, List<String>> candidate, Map<String, Map<String, Integer>> judgments,
             int k, double maxDrop) {

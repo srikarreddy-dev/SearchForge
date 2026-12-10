@@ -1,0 +1,46 @@
+# SearchForge — product guide and edition specification
+
+**Public engineering preview; no paid edition is available.** Product focus: Offline search relevance assessment. Existing core and merged preview are implemented; other tier descriptions are proposed requirements. Public visibility does not grant a license.
+
+## Setup and first workflow
+
+Java 17+. Compile and run the README tests using javac with strict warnings.
+
+Call `io.searchforge.RunComparison.compare(baseline, candidate, judgments, k, maxDrop)`. Inputs are maps from query ID to ordered result IDs, and query ID to graded document judgments. Query sets must match and judgments must be nonempty. The result is sorted by query ID and contains baseline/candidate nDCG and a per-query gate. A failed gate indicates a drop beyond the supplied tolerance.
+
+## Verification and troubleshooting
+
+- Run README verification commands on the checked-out revision, where permitted.
+- [Post-merge CI evidence](https://github.com/srikarreddy-dev/SearchForge/actions/runs/48640343687) is historical, not a warranty.
+- Use synthetic inputs. Report revision, environment, configuration and sanitized errors; never submit secrets.
+- Do not infer safety or correctness from a missing finding or failed report.
+
+## Edition specification
+
+| Edition | Scope | Release requirement |
+|---|---|---|
+| Community | Existing documented core | Publicly viewable; reuse rights not established |
+| Pro | Per-query and aggregate nDCG regression gates; dataset import/export and reproducible latency tests | Preview implemented; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
+| Team | Shared judgment collections, baseline registry and scoped review workflows | Planned; demonstrate scope isolation, authorized collaboration, configuration history and conflict handling |
+| Enterprise | Authenticated service boundary, data retention, independent real-world relevance validation and operational security | Planned; threat model, least privilege, recovery/retention tests, independent review and support terms |
+| Commercial/OEM | Support, integration and separately negotiated add-ons | Not offered; ownership, dependency and written agreement review required |
+
+## Security and operational boundaries
+
+Single-process in-memory index, not distributed search; synthetic judgments do not establish real-world quality. No service-level agreement, hosted service or compliance certification is promised.
+
+## Licensing and distribution
+
+No LICENSE file is currently present and the README does not declare reuse rights. Public visibility is not permission to copy, redistribute or commercialize the source. Before distributing any edition, the maintainer must verify ownership, dependency obligations and any contributor rights and choose and publish appropriate terms. The planned model is a permissively licensed core where authorized, paid support or services and separately developed add-ons under reviewed terms. This guide grants no additional rights, and sets no pricing or entitlement system.
+
+## Release checklist
+
+- [ ] Resolve and publish approved license and notices before distribution.
+- [ ] Complete remaining Pro functionality with end-to-end tests.
+- [ ] Complete Team and Enterprise isolation, governance and audit controls.
+- [ ] Publish versioned artifacts, user/administrator guides and upgrade/rollback notes.
+- [ ] Independently review release and document support/security contact arrangements.
+
+## Aggregate relevance report preview
+
+Use `RunComparison.summarize(baseline, candidate, judgments, k, maxQueryDrop, maxMeanDrop)` for macro-mean nDCG before and after, query count, count of per-query threshold violations, per-query rows and a combined pass result. A mean improvement cannot hide a query-level threshold violation. Both tolerances are finite absolute nDCG drops in [0,1]. The caller supplies equivalent runs and judgments; this is not independent relevance certification.
