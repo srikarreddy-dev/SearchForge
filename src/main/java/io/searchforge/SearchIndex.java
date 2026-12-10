@@ -32,6 +32,7 @@ public final class SearchIndex {
 
     private final Map<String, Document> documents = new HashMap<>();
     private final Map<String, Map<String, Integer>> postings = new HashMap<>();
+    private final Map<String, Map<String, List<Integer>>> positions = new HashMap<>();
     private long totalTerms;
 
     public synchronized void index(String id, String text) {
@@ -42,6 +43,10 @@ public final class SearchIndex {
         Document document = new Document(id, text, terms);
         documents.put(id, document);
         totalTerms += terms.size();
+        for (int i = 0; i < terms.size(); i++) {
+            positions.computeIfAbsent(terms.get(i), ignored -> new HashMap<>())
+                .computeIfAbsent(id, ignored -> new ArrayList<>()).add(i);
+        }
         Map<String, Integer> frequencies = frequencies(terms);
         for (Map.Entry<String, Integer> entry : frequencies.entrySet()) {
             postings.computeIfAbsent(entry.getKey(), ignored -> new HashMap<>()).put(id, entry.getValue());
@@ -55,6 +60,9 @@ public final class SearchIndex {
         for (String term : frequencies(old.terms()).keySet()) {
             Map<String, Integer> termPostings = postings.get(term);
             termPostings.remove(id);
+            var positional = positions.get(term);
+            positional.remove(id);
+            if (positional.isEmpty()) positions.remove(term);
             if (termPostings.isEmpty()) postings.remove(term);
         }
         return true;
@@ -67,7 +75,13 @@ public final class SearchIndex {
         if (terms.isEmpty()) return List.of();
         double averageLength = totalTerms == 0 ? 1.0 : (double) totalTerms / documents.size();
         List<SearchResult> results = new ArrayList<>();
-        for (Document document : documents.values()) {
+        Set<String> candidates = new HashSet<>();
+        for (String term : terms) {
+            var matches = postings.get(term);
+            if (matches != null) candidates.addAll(matches.keySet());
+        }
+        for (String id : candidates) {
+            Document document = documents.get(id);
             double score = 0.0;
             for (String term : terms) {
                 Map<String, Integer> termPostings = postings.get(term);
@@ -101,9 +115,27 @@ public final class SearchIndex {
             return switch (mode) {
                 case ANY -> true;
                 case ALL -> new HashSet<>(tokens).containsAll(terms);
-                case PHRASE -> java.util.Collections.indexOfSubList(tokens, terms) >= 0;
+                case PHRASE -> matchesPhrase(result.documentId(), terms);
             };
         }).limit(limit).toList();
+    }
+
+    private boolean matchesPhrase(String id, List<String> terms) {
+        var first = positions.get(terms.get(0));
+        if (first == null || !first.containsKey(id)) return false;
+        for (int start : first.get(id)) {
+            boolean match = true;
+            for (int offset = 1; offset < terms.size(); offset++) {
+                var map = positions.get(terms.get(offset));
+                var offsets = map == null ? null : map.get(id);
+                if (offsets == null || java.util.Collections.binarySearch(offsets, start + offset) < 0) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) return true;
+        }
+        return false;
     }
 
     public synchronized int size() { return documents.size(); }

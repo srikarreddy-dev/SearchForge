@@ -1,5 +1,9 @@
 # SearchForge
 
+## v0.4.0 milestone
+
+Search now scores the union of matching postings rather than all documents. Positional postings support phrase matching without scanning document token lists. Snapshot format remains compatible; positions are rebuilt on load.
+
 ## v0.3.0 milestone
 
 Explicit ANY/ALL/PHRASE modes via search(query, limit, mode). Phrase matching checks contiguous normalized tokens; BM25 ranks candidates. No Boolean expression parser or positional index yet.
