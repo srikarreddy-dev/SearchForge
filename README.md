@@ -1,5 +1,9 @@
 # SearchForge
 
+## v0.3.0 milestone
+
+Explicit ANY/ALL/PHRASE modes via search(query, limit, mode). Phrase matching checks contiguous normalized tokens; BM25 ranks candidates. No Boolean expression parser or positional index yet.
+
 An educational full-text search engine in Java. It builds an in-memory inverted index, ranks documents using BM25 and can persist/rebuild the index through a versioned binary snapshot.
 
 ## Build and test

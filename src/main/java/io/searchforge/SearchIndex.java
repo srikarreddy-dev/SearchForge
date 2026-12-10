@@ -88,6 +88,24 @@ public final class SearchIndex {
         return List.copyOf(results.subList(0, Math.min(limit, results.size())));
     }
 
+    public enum Mode { ANY, ALL, PHRASE }
+
+    public synchronized List<SearchResult> search(String query, int limit, Mode mode) {
+        java.util.Objects.requireNonNull(mode);
+        if (limit <= 0) return List.of();
+        List<String> terms = tokenize(java.util.Objects.requireNonNull(query));
+        if (terms.isEmpty()) return List.of();
+        List<SearchResult> ranked = search(query, documents.size());
+        return ranked.stream().filter(result -> {
+            List<String> tokens = documents.get(result.documentId()).terms();
+            return switch (mode) {
+                case ANY -> true;
+                case ALL -> new HashSet<>(tokens).containsAll(terms);
+                case PHRASE -> java.util.Collections.indexOfSubList(tokens, terms) >= 0;
+            };
+        }).limit(limit).toList();
+    }
+
     public synchronized int size() { return documents.size(); }
 
     public synchronized void save(Path target) throws IOException {
