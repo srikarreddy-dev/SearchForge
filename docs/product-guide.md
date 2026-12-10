@@ -44,3 +44,7 @@ No LICENSE file is currently present and the README does not declare reuse right
 ## Aggregate relevance report preview
 
 Use `RunComparison.summarize(baseline, candidate, judgments, k, maxQueryDrop, maxMeanDrop)` for macro-mean nDCG before and after, query count, count of per-query threshold violations, per-query rows and a combined pass result. A mean improvement cannot hide a query-level threshold violation. Both tolerances are finite absolute nDCG drops in [0,1]. The caller supplies equivalent runs and judgments; this is not independent relevance certification.
+
+## Versioned review profile (local collaboration preview)
+
+Use `RunComparison.review(baseline, candidate, judgments, new RunComparison.Profile(1, "search", 2, 10, 0.05, 0.02))`. The report retains the typed profile and aggregate/per-query results. Invalid revisions and thresholds fail. Keep the profile and judgment dataset in a trusted source revision; it is not a hosted dataset registry or authenticated review.

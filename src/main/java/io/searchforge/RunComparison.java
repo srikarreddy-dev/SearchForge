@@ -10,6 +10,24 @@ public final class RunComparison {
     public record Delta(double baselineNdcg, double candidateNdcg, boolean passed) {}
     public record Summary(int queries, double baselineMean, double candidateMean,
             long regressions, boolean passed, Map<String, Delta> perQuery) {}
+    public record Profile(int schemaVersion, String profileId, int revision,
+            int k, double maxQueryDrop, double maxMeanDrop) {
+        public Profile {
+            if (schemaVersion != 1 || profileId == null || !profileId.matches("[A-Za-z0-9_-]{1,64}")
+                    || revision < 1 || k < 1 || k > 10000
+                    || !Double.isFinite(maxQueryDrop) || maxQueryDrop < 0 || maxQueryDrop > 1
+                    || !Double.isFinite(maxMeanDrop) || maxMeanDrop < 0 || maxMeanDrop > 1) {
+                throw new IllegalArgumentException("invalid relevance profile");
+            }
+        }
+    }
+    public record Review(Profile profile, Summary summary) {}
+    public static Review review(Map<String, List<String>> baseline,
+            Map<String, List<String>> candidate, Map<String, Map<String, Integer>> judgments,
+            Profile profile) {
+        return new Review(profile, summarize(baseline, candidate, judgments,
+                profile.k(), profile.maxQueryDrop(), profile.maxMeanDrop()));
+    }
     public static Summary summarize(Map<String, List<String>> baseline,
             Map<String, List<String>> candidate, Map<String, Map<String, Integer>> judgments,
             int k, double maxQueryDrop, double maxMeanDrop) {
