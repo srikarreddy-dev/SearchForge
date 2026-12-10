@@ -1,15 +1,16 @@
 package io.searchforge;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 public final class SearchIndexTest {
     private static void check(boolean condition, String message) {
-        if (!condition) {
-            throw new AssertionError(message);
-        }
+        if (!condition) throw new AssertionError(message);
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         SearchIndex index = new SearchIndex();
         index.index("short", "java");
         index.index("guide", "Java search engine search ranking");
@@ -39,6 +40,28 @@ public final class SearchIndexTest {
             rejected = true;
         }
         check(rejected, "null document text should be rejected");
-        System.out.println("PASS: indexing, updates, deletion, Unicode tokenization, BM25 ranking and limits");
+
+        Path snapshot = Files.createTempFile("searchforge-", ".bin");
+        try {
+            index.index("guide", "reliable search engine");
+            index.save(snapshot);
+            SearchIndex loaded = SearchIndex.load(snapshot);
+            check(loaded.size() == index.size(), "snapshot should preserve document count");
+            check(loaded.search("reliable", 5).get(0).documentId().equals("guide"),
+                    "snapshot should rebuild searchable postings");
+            byte[] bytes = Files.readAllBytes(snapshot);
+            bytes[0] ^= 1;
+            Files.write(snapshot, bytes);
+            boolean corruptRejected = false;
+            try {
+                SearchIndex.load(snapshot);
+            } catch (IOException expected) {
+                corruptRejected = true;
+            }
+            check(corruptRejected, "corrupt snapshot header must be rejected");
+        } finally {
+            Files.deleteIfExists(snapshot);
+        }
+        System.out.println("PASS: BM25 index, updates, deletion, Unicode, snapshot round-trip and corruption rejection");
     }
 }

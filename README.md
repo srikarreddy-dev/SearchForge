@@ -1,6 +1,6 @@
 # SearchForge
 
-An educational full-text search engine in Java. It builds an in-memory inverted index and ranks documents using BM25.
+An educational full-text search engine in Java. It builds an in-memory inverted index, ranks documents using BM25 and can persist/rebuild the index through a versioned binary snapshot.
 
 ## Build and test
 
@@ -8,12 +8,13 @@ An educational full-text search engine in Java. It builds an in-memory inverted 
     javac -Xlint:all -Werror -d build/classes $(find src -name '*.java')
     java -ea -cp build/classes io.searchforge.SearchIndexTest
 
-## v0.1.0
+## v0.2.0
 
-- Unicode-aware NFKC tokenization.
-- Inverted postings with per-document term frequencies.
+- Unicode-aware NFKC tokenization and inverted postings.
 - BM25 ranking with stable document-ID tie-breaking.
 - Re-index and delete support with posting cleanup.
+- Versioned binary snapshots with length checks and corruption rejection.
+- Atomic snapshot replacement when supported by the filesystem.
 - Java 17 and 21 CI; no third-party dependencies.
 
-The index is in-memory and single-process. Phrase queries, stemming, stop words, persistence, incremental segment merging, distributed search and concurrent snapshot isolation are not implemented. BM25 parameters are fixed educational defaults; no relevance dataset or production search-quality claim is made.
+The index remains single-process and in-memory between snapshots. Phrase queries, stemming, stop words, query parsing, incremental segments, distributed search and relevance datasets are not implemented. Snapshot files are not authenticated and should not be loaded from untrusted sources.
