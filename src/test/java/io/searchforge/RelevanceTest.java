@@ -32,6 +32,12 @@ public final class RelevanceTest {
         var review = RunComparison.review(Map.of("q",List.of("a")),Map.of("q",List.of("b")),
                 Map.of("q",Map.of("a",3,"b",1)),profile);
         if (review.summary().passed() || !review.profile().equals(profile)) throw new AssertionError(review);
+        var evidence=RunComparison.evidence(Map.of("q",List.of("a")),Map.of("q",List.of("b")),
+                Map.of("q",Map.of("a",3,"b",1)),profile);
+        var changed=RunComparison.evidence(Map.of("q",List.of("a")),Map.of("q",List.of("b")),
+                Map.of("q",Map.of("a",3,"b",2)),profile);
+        if(evidence.inputSha256().equals(changed.inputSha256())) throw new AssertionError("judgments not bound");
+        if(!evidence.review().equals(review)) throw new AssertionError("review mismatch");
         try { new RunComparison.Profile(1,"search",0,1,0,0); throw new AssertionError("bad revision"); }
         catch (IllegalArgumentException expected) { /* expected */ }
         System.out.println("PASS: field weights, replacement, relevance metrics");

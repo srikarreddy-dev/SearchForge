@@ -28,6 +28,44 @@ public final class RunComparison {
         return new Review(profile, summarize(baseline, candidate, judgments,
                 profile.k(), profile.maxQueryDrop(), profile.maxMeanDrop()));
     }
+    public record Evidence(Review review, String inputSha256) {}
+    public static Evidence evidence(Map<String, List<String>> baseline,
+            Map<String, List<String>> candidate, Map<String, Map<String, Integer>> judgments,
+            Profile profile) {
+        var review = review(baseline, candidate, judgments, profile);
+        var fields = new java.util.ArrayList<String>(List.of("searchforge-input-v1",
+                profile.profileId(), Integer.toString(profile.revision()), Integer.toString(profile.k()),
+                Double.toHexString(profile.maxQueryDrop()), Double.toHexString(profile.maxMeanDrop())));
+        for (var entry : new TreeMap<>(judgments).entrySet()) {
+            String query = entry.getKey();
+            fields.add(query);
+            fields.add(Integer.toString(entry.getValue().size()));
+            for (var grade : new TreeMap<>(entry.getValue()).entrySet()) {
+                fields.add(grade.getKey());
+                fields.add(Integer.toString(grade.getValue()));
+            }
+            fields.add(Integer.toString(baseline.get(query).size()));
+            fields.addAll(baseline.get(query));
+            fields.add(Integer.toString(candidate.get(query).size()));
+            fields.addAll(candidate.get(query));
+        }
+        return new Evidence(review, evidenceDigest(fields.toArray(String[]::new)));
+    }
+
+    private static String evidenceDigest(String... fields) {
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            for (String field : fields) {
+                byte[] raw = field.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                digest.update(java.nio.ByteBuffer.allocate(4).putInt(raw.length).array());
+                digest.update(raw);
+            }
+            return java.util.HexFormat.of().formatHex(digest.digest());
+        } catch (java.security.NoSuchAlgorithmException error) {
+            throw new IllegalStateException("SHA-256 unavailable", error);
+        }
+    }
+
     public static Summary summarize(Map<String, List<String>> baseline,
             Map<String, List<String>> candidate, Map<String, Map<String, Integer>> judgments,
             int k, double maxQueryDrop, double maxMeanDrop) {

@@ -48,3 +48,7 @@ Use `RunComparison.summarize(baseline, candidate, judgments, k, maxQueryDrop, ma
 ## Versioned review profile (local collaboration preview)
 
 Use `RunComparison.review(baseline, candidate, judgments, new RunComparison.Profile(1, "search", 2, 10, 0.05, 0.02))`. The report retains the typed profile and aggregate/per-query results. Invalid revisions and thresholds fail. Keep the profile and judgment dataset in a trusted source revision; it is not a hosted dataset registry or authenticated review.
+
+## Audit evidence preview
+
+Call `RunComparison.evidence(baseline, candidate, judgments, profile)`. The input digest binds sorted query and judgment keys, grades, ordered rankings and profile settings. It does not authenticate the judgments or independently verify the returned report; retain trusted inputs and digest. Length-prefixed UTF-8 fields are hashed; retain the digest independently. Not signed or immutable logging.
