@@ -1,32 +1,38 @@
 # SearchForge
 
-## v0.9.0 development preview
+**An educational full-text search engine in Java.**  
+**Version:** 1.0.0-rc.1 · **Status:** Release candidate, not a distributed search service.
 
-Weighted field search, relevance metrics (recall, MRR, nDCG), synthetic evaluation and snapshot validation improvements. See [milestones and limits](docs/v0.9.md). AI-assisted educational implementation.
+SearchForge builds an in-memory inverted index, ranks results with BM25, supports term and phrase modes, and persists the index through a validated binary snapshot.
 
-## v0.4.0 milestone
+## Capabilities
 
-Search now scores the union of matching postings rather than all documents. Positional postings support phrase matching without scanning document token lists. Snapshot format remains compatible; positions are rebuilt on load.
-
-## v0.3.0 milestone
-
-Explicit ANY/ALL/PHRASE modes via search(query, limit, mode). Phrase matching checks contiguous normalized tokens; BM25 ranks candidates. No Boolean expression parser or positional index yet.
-
-An educational full-text search engine in Java. It builds an in-memory inverted index, ranks documents using BM25 and can persist/rebuild the index through a versioned binary snapshot.
+- Unicode-aware NFKC tokenization and inverted postings.
+- BM25 ranking with deterministic document-ID tie-breaking.
+- ANY, ALL and contiguous PHRASE query modes.
+- Positional postings for candidate phrase matching.
+- Field-specific indexes with weighted score fusion.
+- Binary snapshot validation and rebuild of positional data.
+- Recall, mean reciprocal rank (MRR) and graded nDCG evaluation helpers.
 
 ## Build and test
 
-    mkdir -p build/classes
-    javac -Xlint:all -Werror -d build/classes $(find src -name '*.java')
-    java -ea -cp build/classes io.searchforge.SearchIndexTest
+Requires Java 17+; no third-party runtime dependencies.
 
-## v0.2.0
+\`\`\`bash
+mkdir -p build/classes
+javac -Xlint:all -Werror -d build/classes $(find src -name '*.java')
+java -ea -cp build/classes io.searchforge.SearchIndexTest
+java -ea -cp build/classes io.searchforge.RelevanceTest
+java -ea -cp build/classes io.searchforge.SearchBenchmark
+\`\`\`
 
-- Unicode-aware NFKC tokenization and inverted postings.
-- BM25 ranking with stable document-ID tie-breaking.
-- Re-index and delete support with posting cleanup.
-- Versioned binary snapshots with length checks and corruption rejection.
-- Atomic snapshot replacement when supported by the filesystem.
-- Java 17 and 21 CI; no third-party dependencies.
+## Architecture and limits
 
-The index remains single-process and in-memory between snapshots. Phrase queries, stemming, stop words, query parsing, incremental segments, distributed search and relevance datasets are not implemented. Snapshot files are not authenticated and should not be loaded from untrusted sources.
+Field weighting is a weighted fusion of per-field BM25 scores, not a formal BM25F implementation. The index is single-process and in-memory between snapshots. There is no stemming, stop-word pipeline, query-expression parser, incremental segment merge, distributed search or authenticated snapshot format. Synthetic benchmark judgments demonstrate metric calculations; they are not evidence of real-world relevance quality.
+
+See [v0.9 implementation notes](docs/v0.9.md) and the [v1.0 release gate](docs/v1.0-release-checklist.md).
+
+## License status
+
+No LICENSE file or SPDX license is currently declared. Do not assume reuse or redistribution rights until the maintainer chooses and records a license.
