@@ -70,6 +70,12 @@ public final class SearchIndexTest {
         check(phrase.search("red blue", 10, SearchIndex.Mode.ALL).size() == 2, "ALL");
         check(phrase.search("red blue", 10, SearchIndex.Mode.PHRASE).get(0).documentId().equals("a"), "PHRASE");
         check(phrase.search("red blue", 10, SearchIndex.Mode.PHRASE).size() == 1, "phrase order");
+        phrase.index("a", "red red blue");
+        check(phrase.search("red red", 10, SearchIndex.Mode.PHRASE).size() == 1, "repeated phrase");
+        phrase.remove("a");
+        check(phrase.search("red red", 10, SearchIndex.Mode.PHRASE).isEmpty(), "positions removed");
+        phrase.index("b", "green red blue");
+        check(phrase.search("red blue", 10, SearchIndex.Mode.PHRASE).get(0).documentId().equals("b"), "positions rebuilt");
         System.out.println("PASS: BM25 index, updates, deletion, Unicode, snapshot round-trip and corruption rejection");
     }
 }
